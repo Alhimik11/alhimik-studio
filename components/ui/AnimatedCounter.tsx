@@ -9,7 +9,9 @@ type Props = {
 
 export function AnimatedCounter({ target, className, durationMs = 1200 }: Props) {
   const ref = useRef<HTMLSpanElement>(null);
-  const [displayed, setDisplayed] = useState("0");
+  // В серверном HTML — настоящее значение: поисковики и ИИ-боты JS не выполняют и раньше видели «0».
+  // Обнуляем уже в браузере, до того как блок попадёт в экран, и оттуда считаем вверх.
+  const [displayed, setDisplayed] = useState(target);
   const hasAnimated = useRef(false);
   const rafRef = useRef<number | null>(null);
 
@@ -17,6 +19,17 @@ export function AnimatedCounter({ target, className, durationMs = 1200 }: Props)
     if (!ref.current || hasAnimated.current) {
       return;
     }
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const startMatch = target.match(/(\d+)/);
+    const rect = ref.current.getBoundingClientRect();
+    const alreadyVisible = rect.top < window.innerHeight && rect.bottom > 0;
+    if (reducedMotion || !startMatch || alreadyVisible) {
+      hasAnimated.current = true;
+      setDisplayed(target);
+      return;
+    }
+    setDisplayed(target.replace(startMatch[1], "0"));
 
     const observer = new IntersectionObserver(
       ([entry]) => {

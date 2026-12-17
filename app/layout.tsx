@@ -4,6 +4,7 @@ import "./globals.css";
 import { Header } from "@/components/sections/Header";
 import { Footer } from "@/components/sections/Footer";
 import { AppProviders } from "@/components/providers/AppProviders";
+import { CONTACTS, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 
 const sora = Sora({
   subsets: ["latin"],
@@ -23,26 +24,71 @@ const unbounded = Unbounded({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://alhimik-studio.ru"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Alhimik Studio | Иммерсивные AI, VR и AR-проекты",
-    template: "%s | Alhimik Studio",
+    default: `${SITE_TITLE} | ${SITE_NAME}`,
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "Креативная студия разработки: кинематографичные веб-сцены, 3D в реальном времени, AI-визуализации и VR/AR-интерактив.",
-  keywords: ["AI", "VR", "AR", "WebGL", "Three.js", "3D в реальном времени", "AI-видео", "Иммерсивный веб"],
+  description: SITE_DESCRIPTION,
+  keywords: [
+    "рекламный ролик ЖК",
+    "AI-видео для застройщика",
+    "3D-ролик инвестпроекта",
+    "архитектурная визуализация Хабаровск",
+    "3D-визуализация Дальний Восток",
+    "VR-тренажёр",
+    "BIM-проектирование",
+    "нейросети видео для бизнеса",
+  ],
   manifest: "/manifest.webmanifest",
   openGraph: {
-    title: "Alhimik Studio",
-    description: "Иммерсивные веб-решения на базе 3D в реальном времени, AI, VR/AR и интерактивных визуалов.",
-    url: "https://alhimik-studio.ru",
-    siteName: "Alhimik Studio",
+    title: `${SITE_NAME} — ${SITE_TITLE}`,
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    siteName: SITE_NAME,
     locale: "ru_RU",
     type: "website",
   },
   alternates: {
     canonical: "/",
   },
+};
+
+// Разметка организации: по ней поисковики и ИИ-ассистенты связывают сайт, город и контакты студии.
+const ORGANIZATION_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "@id": `${SITE_URL}/#organization`,
+  name: SITE_NAME,
+  alternateName: ["Alhimik Studio", "Студия ALHIMIK", "Алхимик Студио"],
+  url: SITE_URL,
+  logo: `${SITE_URL}/logo.png`,
+  image: `${SITE_URL}/logo.png`,
+  description: SITE_DESCRIPTION,
+  email: CONTACTS.email,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Хабаровск",
+    addressRegion: "Хабаровский край",
+    addressCountry: "RU",
+  },
+  areaServed: [
+    { "@type": "City", name: "Хабаровск" },
+    { "@type": "City", name: "Владивосток" },
+    { "@type": "City", name: "Благовещенск" },
+    { "@type": "AdministrativeArea", name: "Дальний Восток" },
+    { "@type": "Country", name: "Россия" },
+  ],
+  knowsLanguage: ["ru", "en", "zh"],
+  sameAs: [CONTACTS.telegram],
+  makesOffer: [
+    "Рекламные AI-ролики для жилых комплексов",
+    "3D-ролики инвестпроектов до начала стройки",
+    "Архитектурная визуализация",
+    "VR-тренажёры для промышленности",
+    "AR-презентации продуктов",
+    "BIM-проектирование",
+  ].map((name) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name } })),
 };
 
 export default function RootLayout({
@@ -53,6 +99,10 @@ export default function RootLayout({
   return (
     <html lang="ru" suppressHydrationWarning>
       <body className={`${sora.variable} ${spaceMono.variable} ${unbounded.variable} font-sans antialiased`}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION_JSON_LD).replace(/</g, "\\u003c") }}
+        />
         <AppProviders>
           <a
             href="#main-content"
